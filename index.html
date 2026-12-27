@@ -742,7 +742,7 @@ html.calm *{animation:none !important;transition:none !important;scroll-behavior
 </div></div>
 
 <script>
-globalThis.AG = globalThis.AG || {}; AG.BUILD = {"branch":"main","commit":"42959ad","date":"2026-12-27"};
+globalThis.AG = globalThis.AG || {}; AG.BUILD = {"branch":"main","commit":"b2dae2b","date":"2026-12-27"};
 /* ---- data/strings.ko.js ---- */
 /* 한국어 문장 전부. 번역할 때는 이 파일을 복사해 strings.en.js를 만들면 된다.
    {이름} 자리에는 값이 들어가고, {이름|이/가}처럼 쓰면 받침에 맞는 조사가 붙는다. */
@@ -5666,7 +5666,7 @@ AG.Audio = {
   setSfx(on) { S.sfx = on; if (S.sg) S.sg.gain.value = on ? 0.6 * S.sv : 0; },
   /* 크기(0~1): 설정 창의 미닫이. 켜고 끄기와 따로 기억한다 */
   setVol(kind, v) { v = Math.max(0, Math.min(1, +v || 0)); if (kind === "music") { S.mv = v; this.setMusic(S.music); } else { S.sv = v; this.setSfx(S.sfx); } },
-  state() { return S.ac ? S.ac.state : "none"; }
+  ctxState() { return S.ac ? S.ac.state : "none"; }
 };
 })(globalThis.AG = globalThis.AG || {});
 
@@ -8149,7 +8149,7 @@ U.bind = function () {
   const up = () => { U.pointerDown = false; };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   cv.addEventListener("pointerleave", () => { U.hover = null; });
-  document.addEventListener("pointerdown", () => AG.Audio.init(), true);
+  ["pointerdown", "pointerup", "touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, () => AG.Audio.init(), true)); // 터치 화면은 손을 뗄 때(pointerup·touchend)만 소리 허락이 난다. pointerdown만 들으면 휴대폰에서 소리가 영영 안 켜진다
 
   $("tDig").onclick = () => setTool("dig");
   $("tHeart").onclick = () => setTool("heart");
