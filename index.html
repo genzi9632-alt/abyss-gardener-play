@@ -742,7 +742,7 @@ html.calm *{animation:none !important;transition:none !important;scroll-behavior
 </div></div>
 
 <script>
-globalThis.AG = globalThis.AG || {}; AG.BUILD = {"branch":"main","commit":"b2dae2b","date":"2026-12-27"};
+globalThis.AG = globalThis.AG || {}; AG.BUILD = {"branch":"main","commit":"c1e071c","date":"2026-12-27"};
 /* ---- data/strings.ko.js ---- */
 /* 한국어 문장 전부. 번역할 때는 이 파일을 복사해 strings.en.js를 만들면 된다.
    {이름} 자리에는 값이 들어가고, {이름|이/가}처럼 쓰면 받침에 맞는 조사가 붙는다. */
@@ -915,7 +915,7 @@ AG.T = {
     "막다른 굴 끝에 풀이 돋으면 둥지입니다. 계보마다 기를 수 있는 수(위 칸의 몇/몇)는 둥지 수로 정해집니다. 굴을 다 터서 벌판을 만들면 둥지가 사라져 생물이 늘지 않습니다.",
     "도굴꾼은 빈손으로 돌아가지 않습니다. 심장을 찾을 때까지 굴을 뒤지고 다니니, 막다른 굴로 시간을 벌고 그동안 둥지의 생물로 쓰러뜨리세요.",
     "도굴단은 심장 냄새를 몇 칸 안에서만 맡습니다. 그 전에는 아직 못 본 굴을 가까운 데부터 살핍니다. 곧은 굴은 끝까지 한눈에 보고(용사는 더 멀리), 일행은 갈림길에서 서로 다른 굴을 맡습니다. 심장이 눈에 띄면 모두 그리로 갑니다. 굽은 굴과 갈림길이 많을수록 찾는 데 오래 걸립니다.",
-    "막다른 굴 끝에 닿은 도굴꾼은 잠시 멈춰 지도를 봅니다(머리 위 ?). 그 끝에 사나운 둥지가 있으면 그대로 함정입니다.",
+    "막다른 굴을 알아본 도굴꾼은 잠시 멈춰 지도를 보고 분필을 긋습니다(머리 위 ?). 멈춘 자리 곁에 사나운 둥지가 있으면 그대로 함정입니다.",
     "도굴단은 볼 것 없는 막다른 굴 들머리에 흰 분필로 X를 긋습니다. 표시는 그 스테이지 내내 남아, 뒤에 오는 침입도 그 굴에는 들어가지 않습니다. 표시 뒤로 굴을 더 파 두면 낡은 표시가 그 굴을 가려 줍니다. 다만 더 살필 굴이 없는데도 심장을 못 찾으면 표시를 의심해 모두 지우고 그 뒤를 살핍니다.",
     "생물은 태어난 곳(둥지) 근처를 지킵니다. 입구 근처만 파면 싸움도 입구에서만 납니다. 갈림길과 막다른 굴 끝에 둥지를 만드세요.",
     "서로 다른 칸 둘 이상에서 에워싸면 협공으로 50% 더 아프게 뭅니다. 넓은 방이 협공에 유리하지만, 횃불잡이는 붙어 있는 녀석을 한꺼번에 태웁니다. 방과 복도를 섞어 두세요.",
@@ -972,7 +972,7 @@ AG.T = {
     noRoom: "{lin} 둥지가 꽉 찼습니다. 흙만 버렸네요. [[막다른 굴 끝]]을 더 만들어야 식구가 늡니다.",
     sextonWoke: "송장벌레가 깨어났습니다. 남의 장례를 치러 주는 걸 아주 좋아합니다. 특히 [[먹는 쪽]]으로요.",
     risen: "{name|이/가} 시체를 일으켜 세웠습니다. 죽은 광부도 [[곡괭이 힘]]은 안 줍니다. 공짜는 없네요.",
-    lost: "도굴꾼이 막다른 굴 끝에서 멈춰 지도를 들여다봅니다. 그 굴 들머리에는 [[분필 표시]]가 남아, 다음 사람은 들어가지 않습니다.",
+    lost: "도굴꾼이 막다른 굴 앞에서 멈춰 지도를 들여다봅니다. 그 굴 들머리에는 [[분필 표시]]가 남아, 다음 사람은 들어가지 않습니다.",
     doubt: "더 살필 굴이 없자 도굴단이 [[분필 표시를 의심]]합니다. 표시를 지우고, 표시에 가려 못 본 굴을 살핍니다.",
     surround: "협공! 서로 다른 칸에서 에워싸면 50% 더 아프게 뭅니다.",
     webbed: "도굴꾼이 거미줄에 걸려 느려졌습니다.",
@@ -1926,6 +1926,7 @@ AG.DATA.invaderCooldown = 0.9;
 AG.DATA.carrySlow = 0.7;     // 심장을 든 도굴꾼의 속도 배율
 AG.DATA.spawnGap = 2.5;      // 도굴꾼이 내려오는 간격(초)
 AG.DATA.sight = { common: 5, hero: 9, near: 2, heroNear: 3 }; // 도굴꾼의 눈: 곧은 굴로 보는 칸 수(용사는 더 멀리), 둘레로 보는 칸 수. 종류에 sight를 적으면 그 값
+AG.DATA.chalkPause = 1.0;    // 막다른 굴을 멀리서 알아보고 분필을 긋느라 멈추는 시간(초). 한 굴에 한 사람, 한 번. 특성 '헷갈리는 굴'이 이 시간과 아래 시간을 함께 늘린다
 AG.DATA.lostPause = 1.6;     // 막다른 굴 끝에서 지도를 보느라 멈추는 시간(초)
 })(globalThis.AG = globalThis.AG || {});
 
@@ -1983,9 +1984,9 @@ AG.DATA.zones = [
 ];
 
 /* 구획 2 물: 깊은 곳 굴이 period초마다 차올랐다 빠진다(가장 높이 차면 바닥에서 amp줄).
-   slow 물속 도굴꾼 속도 배율(swim은 예외), forget 물에 젖은 도굴꾼이 냄새·분필을 잊는 시간(초),
+   slow 물속 도굴꾼 속도 배율(swim은 예외), forget 물에 젖은 도굴꾼이 냄새·분필을 잊는 시간(초), wetMax 한 도굴꾼이 길을 잊고 헤맨 시간이 모두 이만큼을 넘으면 물에 익어 더는 잊지 않음(초),
    land 물속 우리 생물 속도 배율(거머리 빼고), leechSpd·leechAtk 물속 거머리 배율, leechDry 물 밖 거머리 속도 배율 */
-AG.DATA.water = { slow: 0.65, forget: 2, land: 0.75, leechSpd: 1.4, leechAtk: 1.6, leechDry: 0.75 };
+AG.DATA.water = { slow: 0.65, forget: 2, wetMax: 25, land: 0.75, leechSpd: 1.4, leechAtk: 1.6, leechDry: 0.75 };
 /* 구획 3 열기: 뜨거운 칸(흙이든 굴이든)에서 우리 생물은 hunger배 더 빨리 굶고 늙지만, 알·고치는 hatch배 빨리 깨고 나르는 생물은 carry배 빨리 일한다.
    도굴꾼은 열기 1마다 초당 burn 피해(fireproof는 예외). 도롱뇽은 뜨거운 칸에서 공격 salamAtk배, 초당 salamHeal 회복 */
 AG.DATA.heat = { hunger: 1, hatch: 1, carry: 0.8, burn: 1.2, salamAtk: 1.4, salamHeal: 1.5 };
@@ -3000,7 +3001,12 @@ function look(g, e) {
   for (const [dx, dy] of DIRS) {
     let x = e.cx, y = e.cy, k = 0;
     while (k++ < far && walk(g, x + dx, y + dy)) { x += dx; y += dy; see(idx(x, y)); }
-    if (k > 1 && walkCount(g, x, y) <= 1) markDead(g, x, y); // 끝이 보이는 막다른 굴
+    if (k > 1 && walkCount(g, x, y) <= 1) { // 끝이 보이는 막다른 굴
+      const t = idx(x, y), was = g.dead[t]; markDead(g, x, y);
+      /* 새로 찾은 막다른 굴: 가 보지는 않지만, 멈춰 서서 지도에 적고 분필을 긋는다(한 굴에 한 사람, 한 번). 예전에는 끝까지 걸어 들어가야만 멈췄는데,
+         눈이 생긴 뒤로는 아무도 들어가지 않아 '막다른 굴에서 헤맨다'는 규칙과 특성 '헷갈리는 굴'이 통째로 죽어 있었다 */
+      if (!was && g.dead[t] && !(e.lost > 0) && !d.noLost) { e.lost = AG.DATA.chalkPause * Q(g, "lostMul", 1); hint(g, "log.lost"); sfx(g, "lost"); }
+    }
   }
 }
 /* 도굴꾼 탐색: 아직 아무도 못 본 굴 가운데 가까운 곳을 정해 그리로 간다. 분필로 지운 굴(g.dead)은 들어가지 않고, 일행은 서로 다른 곳을 맡는다.
@@ -4040,7 +4046,7 @@ AG.T.queen = {
     jaws:    { name: "날선 턱",     text: "더 아프게 뭅니다.",              max: "턱이 붉게 빛납니다" },
     grace:   { name: "페르세포네의 가호", text: "덜 다칩니다.",             max: "석류빛이 감쌉니다" },
     heavy:   { name: "무거운 발",   text: "도굴꾼이 느려집니다.",           max: "발에 진흙이 엉깁니다" },
-    maze:    { name: "헷갈리는 굴", text: "막다른 굴에서 오래 헤맵니다.",   max: "한참을 헤맵니다" },
+    maze:    { name: "헷갈리는 굴", text: "막다른 굴 앞에서 오래 멈춥니다.",   max: "한참을 멈춰 섭니다" },
     swamp:   { name: "늪의 저주",   text: "심장 든 도굴꾼이 느려집니다.",   max: "거미줄에 꽁꽁 묶입니다" },
     scratch: { name: "흠집",        text: "도굴꾼이 더 크게 다칩니다.",     max: "갑옷에 금이 갑니다" },
     rust:    { name: "녹슨 연장",   text: "도굴꾼의 공격이 약해집니다.",    max: "용사가 더디게 자랍니다" },
@@ -4418,7 +4424,8 @@ function tickWater(g, dt) {
     if (rising && ny === g.H - 1 - g.water.amp) { AG.hintEv(g, "log.flood"); AG.emit(g, "flood"); }
   }
   for (const v of g.invs) {
-    if (!swims(v) && AG.flooded(g, v.cx, v.cy)) {
+    if (v.forget > 0) v.wetT = (v.wetT || 0) + dt; // 길을 잊고 헤맨 시간을 센다
+    if (!swims(v) && AG.flooded(g, v.cx, v.cy) && !(W_().wetMax && v.wetT >= W_().wetMax)) { // wetMax초 넘게 헤맨 도굴꾼은 물에 익어 더는 길을 잊지 않는다(물에 잠긴 굴에서 같은 자리를 맴돌아 침입이 끝없이 늘어지지 않게)
       if (!(v.forget > 0)) { AG.emit(g, "float", { x: v.cx, y: v.cy, text: AG.T.forgot, col: "#9fe0ff" }); AG.hintEv(g, "log.forget"); }
       v.forget = Math.max(v.forget || 0, W_().forget);
     }
@@ -7653,7 +7660,7 @@ AG.T.book = {
       "심장 냄새는 굴을 따라 몇 칸 안에서만 맡습니다.",
       "그 전에는 아직 못 본 굴을 가까운 데부터 살핍니다. 일행은 서로 다른 굴을 맡습니다.",
       "곧은 굴은 끝까지 한눈에 봅니다. 용사는 더 멀리 봅니다. 심장이 보이면 모두 그리로 갑니다.",
-      "막다른 굴 끝에 닿으면 잠시 멈춰 지도를 봅니다(머리 위 ?).",
+      "막다른 굴을 알아보면 잠시 멈춰 지도를 보고 분필을 긋습니다(머리 위 ?). 막다른 굴이 많을수록 자주 멈춥니다.",
       "볼 것 없는 막다른 굴 들머리에 흰 분필 X를 긋습니다. 표시는 스테이지 내내 남아 뒤 침입도 읽습니다.",
       "표시 뒤로 굴을 더 파 두면 낡은 표시에 속습니다. 더 살필 굴이 없으면 표시를 의심해 지웁니다."] },
     { id: "surround", icon: "✦", name: "협공", lines: [
