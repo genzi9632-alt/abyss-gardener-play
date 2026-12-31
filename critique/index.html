@@ -1010,7 +1010,7 @@ html.wide body:has(#playView:not([hidden])) .setbtn{right:173px}
 </div></div>
 
 <script>
-globalThis.AG = globalThis.AG || {}; AG.BUILD = {"branch":"critique","commit":"cd3911c","date":"2026-12-31"};
+globalThis.AG = globalThis.AG || {}; AG.BUILD = {"branch":"critique","commit":"2d8735e","date":"2026-12-31"};
 /* ---- data/strings.ko.js ---- */
 /* 한국어 문장 전부. 번역할 때는 이 파일을 복사해 strings.en.js를 만들면 된다.
    {이름} 자리에는 값이 들어가고, {이름|이/가}처럼 쓰면 받침에 맞는 조사가 붙는다. */
@@ -9263,6 +9263,15 @@ function draw(g, v) {
     if (v.tool === "dig" && ty === SOIL) col = AG.canDig(g, h.x, h.y) && g.dig > 0 ? "#5fe3c0" : "#ff6b5e";
     if (v.tool === "heart") col = ty === TUN ? "#ff8fb8" : "#ff6b5e";
     if (col) { ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.strokeRect(h.x * CS + 1, h.y * CS + 1, CS - 2, CS - 2); }
+    if (v.kb) { // 키보드로 옮긴 자리: 빈 굴이든 바위든 어디서나 보이게 네 귀에 꺾쇠(2027-01-01 사용자: "빈 공간은 셀 표시가 안 나와 커서가 어디 있는지 모르겠어")
+      const x0 = h.x * CS, y0 = h.y * CS, n = Math.round(CS * 0.34), pulse = 0.75 + 0.25 * Math.sin(g.t * 6);
+      for (const [w, c2] of [[4, "rgba(11,6,9,.9)"], [2, col || "#ffe9c2"]]) {
+        ctx.strokeStyle = c2; ctx.lineWidth = w; ctx.globalAlpha = w === 2 ? pulse : 1; ctx.beginPath();
+        for (const [sx, sy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const cx = x0 + sx * CS + (sx ? -1 : 1), cy = y0 + sy * CS + (sy ? -1 : 1), dx = sx ? -n : n, dy = sy ? -n : n; ctx.moveTo(cx + dx, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + dy); }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
   }
   if (v.paused) {
     ctx.fillStyle = "rgba(8,7,14,.55)"; ctx.fillRect(0, -SKY * CS, g.W * CS, (g.H + SKY) * CS);
@@ -9974,12 +9983,19 @@ function setPickCursor() {
   try {
     const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d"); x.lineCap = "round";
     const line = (a, b, d, e, w, col) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(a, b); x.lineTo(d, e); x.stroke(); };
-    const head = (w, col) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(3, 19); x.quadraticCurveTo(7, 7, 19, 3); x.stroke(); };
-    line(12, 12, 27, 27, 7, "#0b0609"); head(8, "#0b0609");
-    line(12, 12, 27, 27, 3.4, "#a86a2a"); line(13, 12, 27, 26, 1.2, "#e0a860");
-    head(4.4, "#aab4c2"); head(1.6, "#f3f6fa");
+    const head = (w, col) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(2, 21); x.quadraticCurveTo(5, 5, 21, 2); x.stroke(); };
+    const mid = (w, col) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(5, 13); x.quadraticCurveTo(7, 7, 13, 5); x.stroke(); };
+    const dot = (a, b, r, col) => { x.fillStyle = col; x.beginPath(); x.arc(a, b, r, 0, 6.2832); x.fill(); };
+    /* 심연의 정원사의 곡괭이(2027-01-01 사용자: "심연의 정원사가 쓸 법한 곡괭이로"): 검붉은 뿌리나무 자루에 덩굴이 감기고, 검은 쇠 날의 두 끝만 석류빛, 목에는 석류알 하나 */
+    line(11, 11, 28, 28, 6.4, "#0b0609"); head(5.6, "#0b0609"); mid(8.6, "#0b0609"); dot(10.5, 10.5, 4.4, "#0b0609");
+    line(11, 11, 28, 28, 3, "#6a3040"); line(12, 11, 28, 27, 1, "#b06a74");
+    for (let i = 0; i < 3; i++) { const p = 16.5 + i * 4; line(p - 2, p + 1.6, p + 1.6, p - 2, 1.3, "#5fe3c0"); }
+    x.fillStyle = "#0b0609"; x.beginPath(); x.ellipse(24.5, 19, 3.6, 2.2, -0.6, 0, 6.2832); x.fill(); x.fillStyle = "#5fe3c0"; x.beginPath(); x.ellipse(24.5, 19, 2.3, 1.1, -0.6, 0, 6.2832); x.fill();
+    head(2.6, "#56506a"); mid(5.4, "#56506a"); mid(1.6, "#c4bedc");
+    line(2, 21, 2.6, 17.5, 2.6, "#e0384f"); line(21, 2, 17.5, 2.6, 2.6, "#e0384f");
+    dot(10.5, 10.5, 3, "#8f1f33"); dot(10.5, 10.5, 2.1, "#e0384f"); dot(9.8, 9.8, 0.8, "#ffd6dc");
     const im = x.getImageData(0, 0, 32, 32), d = im.data; for (let i = 3; i < d.length; i += 4) d[i] = d[i] < 110 ? 0 : 255; x.putImageData(im, 0, 0); // 가장자리를 또렷하게
-    document.documentElement.style.setProperty("--pick", "url(" + c.toDataURL() + ") 3 19, crosshair");
+    document.documentElement.style.setProperty("--pick", "url(" + c.toDataURL() + ") 2 21, crosshair");
   } catch (e) { /* 십자 커서 그대로 */ }
 }
 U.bind = function () {
@@ -9991,7 +10007,7 @@ U.bind = function () {
     U.pointerDown = true; try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* 무시 */ }
     act(c);
   });
-  cv.addEventListener("pointermove", ev => { if (!U.g) return; const c = cellAt(ev); U.hover = c; probe(c); if (U.pointerDown && U.tool === "dig") act(c); });
+  cv.addEventListener("pointermove", ev => { U.kb = false; if (!U.g) return; const c = cellAt(ev); U.hover = c; probe(c); if (U.pointerDown && U.tool === "dig") act(c); });
   const up = () => { U.pointerDown = false; };
   cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   cv.addEventListener("pointerleave", () => { U.hover = null; });
@@ -10027,7 +10043,7 @@ U.bind = function () {
     else if (ARROW[ev.key] && !ev.altKey && !ev.ctrlKey && !ev.metaKey) { // 화살표: 칸 고르기. Shift를 누른 채면 옮겨 가며 판다
       ev.preventDefault(); const g = U.g, d = ARROW[ev.key], c0 = U.hover || U.kcur || { x: g.EX, y: firstTunnelY(g) };
       const c = { x: Math.max(0, Math.min(g.W - 1, c0.x + d[0])), y: Math.max(0, Math.min(g.H - 1, c0.y + d[1])) };
-      U.hover = U.kcur = c; probe(c); if (ev.shiftKey && U.tool === "dig") act(c);
+      U.hover = U.kcur = c; U.kb = true; probe(c); if (ev.shiftKey && U.tool === "dig") act(c);
     }
     else if ((ev.key === "Enter" || ev.key === "x" || ev.key === "X" || ev.key === "ㅌ") && !/BUTTON|A|SELECT/.test((ev.target && ev.target.tagName) || "")) { // Enter·X: 고른 칸에 지금 도구 쓰기(곡괭이면 판다)
       const c = U.hover || U.kcur; if (c) { ev.preventDefault(); U.warnedNoDig = false; act(c); }
@@ -15999,7 +16015,7 @@ function frame(now) {
       const covered = !run && COVER.some(id => { const m = document.getElementById(id); return m && !m.hidden; });
       if (!covered || (coverN = (coverN + 1) % 12) === 0) {
         AG.Render.tick(run ? real : 0);
-        AG.Render.draw(g, { hover: U.hover, tool: U.tool, showNums: !!AG.Save.data.settings.soilNums, paused: U.paused && !U.blocked(), blocked: U.blocked() });
+        AG.Render.draw(g, { hover: U.hover, kb: !!U.kb, tool: U.tool, showNums: !!AG.Save.data.settings.soilNums, paused: U.paused && !U.blocked(), blocked: U.blocked() });
       }
       hudT += real; if (hudT > 0.2) { hudT = 0; U.refreshPanels(); }
     }
